@@ -1,0 +1,9 @@
+{
+  "name": "pickdeck-category-randomizer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive Category Selector & Randomizer ready for instant Vercel deployment",
+  "scripts": {
+    "dev": "python3 -m http.server 3000"
+  }
+}

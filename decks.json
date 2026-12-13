@@ -1,0 +1,94 @@
+{
+  "name": "Default Deck",
+  "categories": [
+    {
+      "title": "Birth Month",
+      "choices": [
+        { "label": "January", "color": "#3B82F6" },
+        { "label": "April", "color": "#10B981" },
+        { "label": "July", "color": "#F59E0B" },
+        { "label": "October", "color": "#F97316" },
+        { "label": "December", "color": "#E11D48" }
+      ]
+    },
+    {
+      "title": "Favorite Sport",
+      "choices": [
+        { "label": "Volleyball", "color": "#3B82F6" },
+        { "label": "Basketball", "color": "#F97316" },
+        { "label": "Pickleball", "color": "#10B981" }
+      ]
+    },
+    {
+      "title": "Favorite Color",
+      "choices": [
+        { "label": "Violet", "color": "#8B5CF6" },
+        { "label": "Orange", "color": "#F97316" },
+        { "label": "Yellow", "color": "#FACC15" },
+        { "label": "Blue", "color": "#3B82F6" },
+        { "label": "Green", "color": "#22C55E" }
+      ]
+    },
+    {
+      "title": "Favorite Pet",
+      "choices": [
+        { "label": "Dog", "color": "#D97706" },
+        { "label": "Cat", "color": "#8B5CF6" },
+        { "label": "Bird", "color": "#06B6D4" }
+      ]
+    },
+    {
+      "title": "Favorite Drink",
+      "choices": [
+        { "label": "Coffee", "color": "#78350F" },
+        { "label": "Milk Tea", "color": "#D97706" },
+        { "label": "Softdrinks", "color": "#EF4444" }
+      ]
+    },
+    {
+      "title": "Address",
+      "choices": [
+        { "label": "Imus", "color": "#3B82F6" },
+        { "label": "Bacoor", "color": "#10B981" },
+        { "label": "Dasma", "color": "#8B5CF6" }
+      ]
+    },
+    {
+      "title": "Favorite Fast Food",
+      "choices": [
+        { "label": "Jollibee", "color": "#EF4444" },
+        { "label": "McDo", "color": "#FACC15" },
+        { "label": "Mang Inasal", "color": "#16A34A" },
+        { "label": "KFC", "color": "#DC2626" },
+        { "label": "Chowking", "color": "#F97316" }
+      ]
+    },
+    {
+      "title": "Favorite Filipino Dish",
+      "choices": [
+        { "label": "Adobo", "color": "#92400E" },
+        { "label": "Sinigang", "color": "#F97316" },
+        { "label": "Tinola", "color": "#10B981" }
+      ]
+    },
+    {
+      "title": "Favorite Online Game",
+      "choices": [
+        { "label": "Mobile Legends", "color": "#3B82F6" },
+        { "label": "Candy Crush", "color": "#EC4899" },
+        { "label": "Roblox", "color": "#E11D48" },
+        { "label": "Minecraft", "color": "#22C55E" },
+        { "label": "Call of Duty", "color": "#475569" }
+      ]
+    },
+    {
+      "title": "Favorite Ice Cream Flavor",
+      "choices": [
+        { "label": "Chocolate", "color": "#78350F" },
+        { "label": "Vanilla", "color": "#FDE68A" },
+        { "label": "Strawberry", "color": "#F43F5E" },
+        { "label": "Cheese", "color": "#F59E0B" }
+      ]
+    }
+  ]
+}

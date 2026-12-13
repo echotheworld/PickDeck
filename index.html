@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PickDeck — Category Selector &amp; Randomizer</title>
+  <meta name="description" content="Create custom categories, add your choices, spin the random picker, and step through categories effortlessly." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <rect width="32" height="32" rx="9" fill="currentColor" class="brand-bg"/>
+            <path d="M16 6 A10 10 0 0 1 26 16 L16 16 Z" fill="#F43F5E"/>
+            <path d="M26 16 A10 10 0 0 1 16 26 L16 16 Z" fill="#3B82F6"/>
+            <path d="M16 26 A10 10 0 0 1 6 16 L16 16 Z" fill="#10B981"/>
+            <path d="M6 16 A10 10 0 0 1 16 6 L16 16 Z" fill="#F59E0B"/>
+            <circle cx="16" cy="16" r="3.4" fill="#18181B" stroke="#FFFFFF" stroke-width="1.5"/>
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-name">PickDeck</h1>
+          <p class="brand-tagline">Category Randomizer</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-results" class="btn btn-ghost btn-sm" title="View all picked results">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Summary</span>
+          <span id="picked-count-badge" class="pill-count">0/5</span>
+        </button>
+
+        <button type="button" id="btn-share" class="btn btn-ghost btn-sm" title="Copy shareable link with your categories">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span class="hide-xs">Share</span>
+        </button>
+
+        <button type="button" id="btn-fullscreen" class="btn btn-ghost btn-sm" title="Full screen stage mode (F)" aria-label="Toggle full screen">
+          <svg id="icon-fs-enter" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <svg id="icon-fs-exit" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span class="hide-xs" id="btn-fullscreen-label">Full Screen</span>
+        </button>
+
+        <button type="button" id="btn-sound" class="btn btn-icon btn-ghost" title="Toggle sound effects" aria-label="Toggle sound effects" aria-pressed="true">
+          <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="icon-sound-off" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+
+        <button type="button" id="btn-theme" class="btn btn-icon btn-ghost" title="Switch light / dark theme" aria-label="Switch theme">
+          <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Category Stepper Rail -->
+    <nav class="category-rail-wrap" aria-label="Categories">
+      <div id="category-rail" class="category-rail"></div>
+      <button type="button" id="btn-add-category" class="btn-add-cat" title="Add a new category">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>New Category</span>
+      </button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left: Picker Stage Card -->
+      <section class="stage-card" aria-label="Random Picker Stage">
+        <div class="stage-header">
+          <div class="stage-meta">
+            <span id="category-step-badge" class="step-badge">Category 1 of 5</span>
+            <div class="stage-meta-right">
+              <button type="button" id="btn-spin-settings" class="spin-time-pill" title="Set how long the randomizer spins (seconds or minutes)" aria-expanded="false">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                <span>Spin: <strong id="spin-duration-label">3s</strong></span>
+              </button>
+              <div class="mode-switch" role="tablist" aria-label="Picker visual mode">
+                <button type="button" id="mode-reel" class="mode-btn active" role="tab" aria-selected="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+                  <span>Slot</span>
+                </button>
+                <button type="button" id="mode-wheel" class="mode-btn" role="tab" aria-selected="false">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="12"/><line x1="12" y1="12" x2="19" y2="17"/></svg>
+                  <span>Wheel</span>
+                </button>
+              </div>
+              <button type="button" id="btn-stage-fullscreen" class="btn btn-icon btn-ghost btn-stage-fs" title="Toggle full screen (F)" aria-label="Toggle full screen">
+                <svg class="fs-enter-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <svg class="fs-exit-icon hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <span class="stage-fs-exit-label">Exit</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Spin Duration Settings Bar -->
+          <div id="spin-settings-bar" class="spin-settings-bar hidden" aria-label="Spin duration settings">
+            <span class="spin-settings-label">Spin duration:</span>
+            <div class="spin-presets" role="group" aria-label="Spin duration presets">
+              <button type="button" class="spin-preset active" data-spin-seconds="3">3s</button>
+              <button type="button" class="spin-preset" data-spin-seconds="5">5s</button>
+              <button type="button" class="spin-preset" data-spin-seconds="10">10s</button>
+              <button type="button" class="spin-preset" data-spin-seconds="30">30s</button>
+              <button type="button" class="spin-preset" data-spin-seconds="60">1 min</button>
+              <button type="button" class="spin-preset" data-spin-seconds="120">2 min</button>
+              <button type="button" class="spin-preset" data-spin-seconds="300">5 min</button>
+            </div>
+            <div class="spin-custom-group">
+              <label class="spin-unit-field">
+                <input type="number" id="spin-custom-min" min="0" max="60" value="0" aria-label="Spin minutes" />
+                <span>min</span>
+              </label>
+              <label class="spin-unit-field">
+                <input type="number" id="spin-custom-sec" min="0" max="59" value="3" aria-label="Spin seconds" />
+                <span>sec</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="category-title-row">
+            <input
+              type="text"
+              id="category-title-input"
+              class="category-title-input"
+              aria-label="Category title"
+              placeholder="Enter category prompt (e.g. A Favorite color of)"
+              maxlength="80"
+            />
+            <button type="button" id="btn-delete-category" class="btn btn-icon btn-ghost btn-danger-hover" title="Delete this category" aria-label="Delete category">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+          </div>
+          <p class="category-hint">Click the title above to rename this category anytime.</p>
+        </div>
+
+        <!-- Picker Display Area -->
+        <div class="picker-stage" id="picker-stage">
+          <!-- Mode 1: Slot Reel -->
+          <div id="reel-view" class="reel-view">
+            <div class="reel-glow" id="reel-glow"></div>
+            <div class="reel-window" id="reel-window">
+              <div class="reel-prev" id="reel-prev" aria-hidden="true"></div>
+              <div class="reel-current" id="reel-current">
+                <span class="reel-swatch" id="reel-swatch"></span>
+                <span class="reel-text" id="reel-text">Ready to pick!</span>
+              </div>
+              <div class="reel-next" id="reel-next" aria-hidden="true"></div>
+            </div>
+            <div class="reel-status" id="reel-status">Press <strong>Pick Random</strong> or hit <kbd>Space</kbd></div>
+          </div>
+
+          <!-- Mode 2: Spin Wheel -->
+          <div id="wheel-view" class="wheel-view hidden">
+            <div class="wheel-container">
+              <div class="wheel-pointer" id="wheel-pointer" aria-hidden="true">
+                <svg width="28" height="34" viewBox="0 0 28 34" fill="none">
+                  <path d="M14 32L2.5 9C0.8 5.6 3.3 1.5 7.1 1.5H20.9C24.7 1.5 27.2 5.6 25.5 9L14 32Z" fill="var(--ink)" stroke="var(--surface)" stroke-width="2.5"/>
+                </svg>
+              </div>
+              <canvas id="wheel-canvas" width="340" height="340" aria-label="Spinning wheel"></canvas>
+              <button type="button" id="wheel-center-btn" class="wheel-center-btn" aria-label="Spin wheel">SPIN</button>
+            </div>
+            <div class="wheel-result-pill" id="wheel-result-pill">
+              <span class="reel-swatch sm" id="wheel-result-swatch"></span>
+              <span id="wheel-result-text">Tap SPIN or Pick Random</span>
+            </div>
+          </div>
+
+          <!-- Spin Countdown Progress (shown during spin) -->
+          <div id="spin-progress-wrap" class="spin-progress-wrap hidden" aria-live="polite">
+            <div class="spin-progress-meta">
+              <span id="spin-countdown-text">Spinning… 00:03</span>
+              <button type="button" id="btn-stop-spin" class="btn-stop-spin">Stop &amp; Reveal</button>
+            </div>
+            <div class="spin-progress-track">
+              <div id="spin-progress-fill" class="spin-progress-fill" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Locked-In Final Pick Reveal Card (shown once picked!) -->
+          <div id="picked-reveal" class="picked-reveal hidden" aria-live="polite">
+            <div class="picked-reveal-glow" id="picked-reveal-glow"></div>
+            <div class="picked-reveal-card" id="picked-reveal-card">
+              <div class="picked-reveal-accent" id="picked-reveal-accent"></div>
+              <div class="picked-reveal-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Picked!</span>
+              </div>
+              <div class="picked-reveal-prompt" id="picked-reveal-prompt">A Favorite color of</div>
+              <div class="picked-reveal-main">
+                <span class="picked-reveal-swatch" id="picked-reveal-swatch"></span>
+                <span class="picked-reveal-value" id="picked-reveal-value">Ocean Blue</span>
+              </div>
+              <div class="picked-reveal-actions">
+                <button type="button" id="btn-reveal-repick" class="btn btn-secondary btn-sm">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                  <span>Pick Again</span>
+                </button>
+                <button type="button" id="btn-reveal-show-picker" class="btn btn-ghost btn-sm">View Picker</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Countdown Timer Bar -->
+        <div class="timer-panel" id="timer-panel" aria-label="Round countdown timer">
+          <div class="timer-top">
+            <div class="timer-readout-wrap">
+              <span class="timer-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/><line x1="12" y1="2" x2="12" y2="5"/></svg>
+              </span>
+              <span id="timer-display" class="timer-display">00:15</span>
+              <span id="timer-status-badge" class="timer-status-badge hidden">Time's up!</span>
+            </div>
+
+            <div class="timer-presets" role="group" aria-label="Timer duration presets">
+              <button type="button" class="timer-preset" data-seconds="0">Off</button>
+              <button type="button" class="timer-preset" data-seconds="10">10s</button>
+              <button type="button" class="timer-preset active" data-seconds="15">15s</button>
+              <button type="button" class="timer-preset" data-seconds="30">30s</button>
+              <button type="button" class="timer-preset" data-seconds="60">1m</button>
+              <button type="button" class="timer-preset" data-seconds="180">3m</button>
+              <input type="number" id="timer-custom-input" class="timer-custom-input" min="1" max="3600" placeholder="Sec" title="Custom seconds (1-3600)" aria-label="Custom timer seconds" />
+            </div>
+
+            <div class="timer-actions">
+              <button type="button" id="btn-timer-toggle" class="btn btn-secondary btn-xs" title="Start or pause timer (T)">
+                <svg id="icon-timer-play" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <svg id="icon-timer-pause" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                <span id="btn-timer-toggle-label">Start</span>
+              </button>
+              <button type="button" id="btn-timer-reset" class="btn btn-ghost btn-xs" title="Reset timer">Reset</button>
+            </div>
+          </div>
+
+          <div class="timer-bottom">
+            <div class="timer-progress-track">
+              <div id="timer-progress-bar" class="timer-progress-bar" style="width: 100%"></div>
+            </div>
+            <label class="timer-auto-check" title="Automatically start countdown right after a choice is picked">
+              <input type="checkbox" id="toggle-timer-auto" checked />
+              <span>Auto-start on pick</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Action Controls -->
+        <div class="stage-controls">
+          <button type="button" id="btn-prev" class="btn btn-secondary" title="Previous category (Left Arrow)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            <span>Prev</span>
+          </button>
+
+          <button type="button" id="btn-pick" class="btn btn-primary btn-pick">
+            <svg class="dice-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/></svg>
+            <span id="btn-pick-label">Pick Random</span>
+          </button>
+
+          <button type="button" id="btn-next" class="btn btn-next" title="Next category (Right Arrow)">
+            <span id="btn-next-label">Next</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+
+        <div class="keyboard-hints" aria-hidden="true">
+          <span><kbd>Space</kbd> Pick</span>
+          <span><kbd>T</kbd> Timer</span>
+          <span><kbd>F</kbd> Full Screen</span>
+          <span><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Switch Category</span>
+        </div>
+      </section>
+
+      <!-- Right: Choices Editor Panel -->
+      <aside class="choices-card" aria-label="Category Choices">
+        <div class="choices-header">
+          <div>
+            <h2 class="choices-title">
+              Choices
+              <span id="choices-count" class="choices-count">0</span>
+            </h2>
+            <p class="choices-subtitle">Add items or paste a comma-separated list</p>
+          </div>
+          <div class="choices-header-actions">
+            <button type="button" id="btn-shuffle-choices" class="btn btn-ghost btn-xs" title="Shuffle choice order">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              Shuffle
+            </button>
+            <button type="button" id="btn-bulk-add" class="btn btn-ghost btn-xs" title="Paste multiple choices at once">
+              Bulk Edit
+            </button>
+          </div>
+        </div>
+
+        <!-- Add Choice Form -->
+        <form id="add-choice-form" class="add-choice-form">
+          <label class="color-picker-wrap" title="Pick accent color (auto-detects color names)">
+            <input type="color" id="new-choice-color" value="#6366F1" aria-label="Choice color" />
+            <span class="color-dot-preview" id="new-choice-color-preview"></span>
+          </label>
+          <input
+            type="text"
+            id="new-choice-input"
+            class="add-choice-input"
+            placeholder="Add choice (e.g. Coral, Navy)..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-dark btn-add">Add</button>
+        </form>
+
+        <!-- Choices List -->
+        <ul id="choices-list" class="choices-list" aria-live="polite"></ul>
+
+        <!-- Empty State -->
+        <div id="choices-empty" class="choices-empty hidden">
+          <p>No choices yet for this category.</p>
+          <p class="muted">Type a choice above (or comma-separated items like <em>Red, Blue, Green</em>) and press Enter!</p>
+        </div>
+
+        <!-- Bottom Options -->
+        <div class="choices-footer">
+          <label class="toggle-row" title="Remove a choice from the pool after it is picked">
+            <input type="checkbox" id="toggle-eliminate" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span class="toggle-label">Remove after picking</span>
+          </label>
+
+          <div class="footer-links">
+            <button type="button" id="btn-restore-eliminated" class="link-btn hidden">Restore all</button>
+            <button type="button" id="btn-reset-defaults" class="link-btn muted-link">Reset defaults</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Summary Modal -->
+  <div id="modal-results" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-results-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-results-title">Picked Results Summary</h2>
+          <p class="modal-subtitle">Your selections across all categories</p>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost modal-close" data-close-modal="modal-results" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="results-list" class="results-list"></div>
+      <div class="modal-footer">
+        <button type="button" id="btn-pick-all-remaining" class="btn btn-secondary">Pick Remaining</button>
+        <button type="button" id="btn-clear-picks" class="btn btn-ghost">Clear Picks</button>
+        <button type="button" id="btn-copy-results" class="btn btn-primary">Copy Summary</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Edit Modal -->
+  <div id="modal-bulk" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-bulk-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-bulk-title">Bulk Edit Choices</h2>
+          <p class="modal-subtitle">Enter one choice per line (color names auto-color!)</p>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost modal-close" data-close-modal="modal-bulk" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <textarea id="bulk-textarea" class="bulk-textarea" rows="9" placeholder="Red&#10;Blue&#10;Emerald Green&#10;Lavender"></textarea>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="modal-bulk">Cancel</button>
+        <button type="button" id="btn-save-bulk" class="btn btn-primary">Save Choices</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Category Modal -->
+  <div id="modal-new-cat" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-new-cat-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-new-cat-title">Add New Category</h2>
+          <p class="modal-subtitle">Create a new prompt and optional starter choices</p>
+        </div>
+        <button type="button" class="btn btn-icon btn-ghost modal-close" data-close-modal="modal-new-cat" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="new-category-form" class="modal-form">
+        <label class="field-label">
+          Category Prompt
+          <input type="text" id="new-cat-title" class="text-input" placeholder="e.g. A Favorite movie of" required maxlength="80" />
+        </label>
+        <label class="field-label">
+          Choices (one per line or comma-separated)
+          <textarea id="new-cat-choices" class="bulk-textarea" rows="5" placeholder="Action&#10;Comedy&#10;Sci-Fi&#10;Romance"></textarea>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-new-cat">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
